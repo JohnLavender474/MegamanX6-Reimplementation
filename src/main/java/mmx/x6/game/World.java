@@ -10,6 +10,7 @@ import mmx.x6.anim.AnimSet;
 import mmx.x6.audio.MusicPlayer;
 import mmx.x6.audio.Sfx;
 import mmx.x6.game.player.Player;
+import mmx.x6.game.player.PlayerStep;
 import mmx.x6.input.Buttons;
 import mmx.x6.level.Checkpoint;
 import mmx.x6.level.CollisionGrid;
@@ -164,7 +165,7 @@ public final class World {
             }
         }
         entities.removeIf(e -> e.dead);
-        camera.update(player.x, player.y);
+        camera.update(player.x, player.y, player.step() != PlayerStep.GATE_WALK);
         zones.update(player.x, player.y, camera);
         spawner.update(this);
         entities.addAll(pending);
@@ -367,6 +368,14 @@ public final class World {
             }
         }
         return out;
+    }
+
+    public void quake(int a, int b, int c) {
+        camera.quake(a, b, c);
+    }
+
+    public void quake2(int a, int b, int c) {
+        camera.quake2(a, b, c);
     }
 
     public boolean locked() {
