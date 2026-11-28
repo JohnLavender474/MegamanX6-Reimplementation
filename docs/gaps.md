@@ -354,8 +354,9 @@ load, opening, title, menu), the fades (32 updates: `FadeTask` moves a level of 
   `FrontEnd.java`
 - Blink: PRESS START BUTTON and the menu button line show 16 of each 32 updates; the phase (shown
   while bit `0x10` of the phase's update count is clear) is a guess. `FrontEnd.java`
-- Menu: CONTINUE (state 7, memory card) has no screen; a pick on it does nothing. OPTION (state 8)
-  opens a custom screen in place of X6's (`docs/custom-changes.md`). The two new-game cheats (Ultimate Armor, Black Zero) are not made. `FrontEnd.java`
+- Menu: CONTINUE (state 7, the memory card load) opens a load screen made here (see "Save and
+  CONTINUE"). OPTION (state 8) opens a custom screen in place of X6's (`docs/custom-changes.md`).
+  The two new-game cheats (Ultimate Armor, Black Zero) are not made. `FrontEnd.java`
 - Music: no XA track plays on the title or the menu [likely: the stream play flag `0x800E2E5C` is 0
   in `title-4_press-start` and `title-5_main-menu`, and 2 in a stage]. The stage select screen keeps
   track 1.
@@ -365,6 +366,42 @@ load, opening, title, menu), the fades (32 updates: `FadeTask` moves a level of 
   `FrontEndText` come from `re/front-end/scripts/draw_misc19.py` on `title-5_main-menu`.
 - Display: the 512 × 240 title and menu are stretched to the 4:3 window (x × 1.875, y × 3), as a
   PS1 shows display mode 1.
+
+## Save and CONTINUE
+
+Source: `docs/engine.md`, "Front end" (state 7 calls `LoadGame`, `0x8001BA1C`; the memory card
+calls are in overlay 18), and "`boss_choice`" (saved at save `+0x3F`). The docs give no save
+layout, no save screen and no place where X6 offers the save. The file save is a custom change
+(`docs/custom-changes.md`). `save/SaveGame.java`, `save/SaveSlots.java`, `save/SlotMenu.java`,
+`screen/SaveScreen.java`, `X6Game.java`
+
+- Slots: 3 files, `slot-1.json` to `slot-3.json` [guess; a PS1 memory card has 15 blocks, and the
+  number of X6 saves on one card is not read]. `SaveSlots.java`
+- Fields: the lives, the souls, the armour parts, the Rescue Reploid status (by `id`), the cleared
+  stages (by stage key) and the stage select row. The X6 save also holds at least `boss_choice`
+  and `game+0xCC` (likely the play time); neither is made here. The full X6 save layout is not
+  read. `SaveGame.java`
+- Cleared stages: a stage counts as cleared when its clear sequence ends (`StageScreen`'s clear
+  callback). Nothing reads the list yet (the stage select shows all stages). X6 keeps the
+  defeated Mavericks as bits in `game+0x60`. `X6Game.java`
+- Where the save is offered: after each stage clear (the intro too), before the stage select. X6
+  likely offers it from the report screen (overlay 20) or the stage select (overlay 16) [guess;
+  not read]. `GameFlow.afterStageClear`
+- Save screen: title "SAVE THE GAME?", rows SLOT 1–3 and DO NOT SAVE. A pick on a filled slot
+  writes over it with no question. After a save, "SAVED TO SLOT n" shows for 60 updates
+  (`SAVED_UPDATES`), then the stage select opens. A failed write plays sound 6 and shows "SAVE
+  FAILED" for 120 updates. The music stops on this screen. All of this is a guess. `SlotMenu.java`,
+  `X6Game.showSave`
+- Load screen: title "CONTINUE", rows SLOT 1–3 and BACK. A pick on an empty or damaged slot plays
+  sound 6 (as the OPTION screen does) and shows a message for 120 updates. A pick on a filled
+  slot plays sound 34, fades out (32 updates) and opens the stage select with the saved progress,
+  on the saved row. BACK goes to the menu on the CONTINUE row. All of this is a guess. `FrontEnd.java`
+- Damaged data: a file that is not valid JSON, has an unknown `version`, or has a value out of
+  range (lives 0–9, souls 0 or more, parts 0–255, a Reploid status that is not 0, 2, 3 or 4) shows
+  as DAMAGED DATA and cannot be loaded. A save on that slot writes over it. A stage key that the
+  game does not know is kept in the cleared list and puts the select row at 0. `SaveGame.fromJson`
+- Write: the file goes to `slot-n.json.tmp`, then moves onto `slot-n.json`, so a crash during a
+  save does not damage the old save [simplification]. `SaveSlots.write`
 
 ## Skipped on purpose
 

@@ -7,9 +7,10 @@ import mmx.x6.stage.Stages;
 
 public final class GameFlow {
 
-    public enum Screen { FRONT_END, STAGE, SELECT }
+    public enum Screen { FRONT_END, STAGE, SELECT, SAVE }
 
     private static final String SELECT = "select";
+    private static final String SAVE = "save";
 
     private final StageDef stage;
     private final String front;
@@ -24,7 +25,7 @@ public final class GameFlow {
         this.levelPath = levelPath;
         this.stage = stageKey == null ? null : Stages.byKey(stageKey);
         this.front = front == null ? "ready" : front.toLowerCase(Locale.ROOT);
-        this.frontStart = SELECT.equals(this.front) ? Phase.LOGO : Phase.valueOf(this.front.toUpperCase(Locale.ROOT));
+        this.frontStart = SELECT.equals(this.front) || SAVE.equals(this.front) ? Phase.LOGO : Phase.valueOf(this.front.toUpperCase(Locale.ROOT));
     }
 
     public StageDef stage() {
@@ -39,6 +40,9 @@ public final class GameFlow {
         if (stage != null || levelPath != null) {
             return Screen.STAGE;
         }
+        if (SAVE.equals(front)) {
+            return Screen.SAVE;
+        }
         return SELECT.equals(front) ? Screen.SELECT : Screen.FRONT_END;
     }
 
@@ -47,6 +51,15 @@ public final class GameFlow {
     }
 
     public Screen afterStageClear(StageDef s) {
+        // TODO: the save is offered after every stage clear, before the stage select; where X6 offers it is not read (docs/gaps.md, "Save and CONTINUE")
+        return Screen.SAVE;
+    }
+
+    public Screen afterSave() {
+        return Screen.SELECT;
+    }
+
+    public Screen afterContinue() {
         return Screen.SELECT;
     }
 

@@ -39,8 +39,24 @@ class X6FlowTest {
     }
 
     @Test
-    void introClearOpensSelect() {
-        assertEquals(GameFlow.Screen.SELECT, new GameFlow(null, null).afterStageClear(Stages.INTRO));
+    void stageClearOffersTheSaveThenTheSelect() {
+        GameFlow f = new GameFlow(null, null);
+        assertEquals(GameFlow.Screen.SAVE, f.afterStageClear(Stages.INTRO));
+        assertEquals(GameFlow.Screen.SAVE, f.afterStageClear(Stages.YAMMARK));
+        assertEquals(GameFlow.Screen.SELECT, f.afterSave());
+    }
+
+    @Test
+    void continueOpensTheSelect() {
+        assertEquals(GameFlow.Screen.SELECT, new GameFlow(null, null).afterContinue());
+    }
+
+    @Test
+    void frontPropertyCanStartAtTheSaveOrTheLoadScreen() {
+        assertEquals(GameFlow.Screen.SAVE, new GameFlow(null, "save").first());
+        GameFlow f = new GameFlow(null, "continue");
+        assertEquals(GameFlow.Screen.FRONT_END, f.first());
+        assertEquals(Phase.CONTINUE, f.frontStart());
     }
 
     @Test

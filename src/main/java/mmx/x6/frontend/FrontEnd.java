@@ -1,9 +1,14 @@
 package mmx.x6.frontend;
 
+import java.util.List;
+import java.util.function.Supplier;
 import mmx.x6.audio.Sfx;
 import mmx.x6.input.Bindings;
 import mmx.x6.input.Buttons;
 import mmx.x6.input.RawInput;
+import mmx.x6.save.SaveGame;
+import mmx.x6.save.SaveSlots;
+import mmx.x6.save.SlotMenu;
 
 public final class FrontEnd {
 
@@ -19,6 +24,7 @@ public final class FrontEnd {
     public static final int SOUND_MOVE = 12;
     public static final int SOUND_PICK = 34;
     private static final int ROWS = 3;
+    private static final int ROW_CONTINUE = 1;
     private static final int ROW_OPTION = 2;
     private static final int OPENING_SKIP = Buttons.START | Buttons.JUMP | Buttons.BUSTER | Buttons.DASH
             | Buttons.WEAPON;
@@ -27,10 +33,14 @@ public final class FrontEnd {
     private final Sfx sfx;
     private final Fade fade = new Fade();
     private final OptionsMenu options;
+    private final Supplier<List<SaveSlots.Slot>> slotSource;
+    private final SlotMenu loadMenu;
     private Phase phase;
     private Phase pending;
     private boolean starting;
     private boolean started;
+    private boolean continuing;
+    private SaveGame continued;
     private int phaseUpdates;
     private int timer;
     private int row;
@@ -41,9 +51,23 @@ public final class FrontEnd {
     }
 
     public FrontEnd(Sfx sfx, Phase start, Bindings bindings) {
+        this(sfx, start, bindings, SaveSlots::emptyList);
+    }
+
+    public FrontEnd(Sfx sfx, Phase start, Bindings bindings, Supplier<List<SaveSlots.Slot>> slotSource) {
         this.sfx = sfx;
         this.options = new OptionsMenu(sfx, bindings);
+        this.slotSource = slotSource;
+        this.loadMenu = SlotMenu.load(sfx, SaveSlots.emptyList());
         enter(start);
+    }
+
+    public SlotMenu loadMenu() {
+        return loadMenu;
+    }
+
+    public SaveGame continueGame() {
+        return continued;
     }
 
     public OptionsMenu options() {
@@ -111,6 +135,10 @@ public final class FrontEnd {
             started = true;
             return;
         }
+        if (continuing) {
+            continued = loadMenu.picked();
+            return;
+        }
         phaseUpdates++;
         switch (phase) {
             case READY -> {
@@ -152,6 +180,17 @@ public final class FrontEnd {
                     row = ROW_OPTION;
                 }
             }
+            case CONTINUE -> {
+                // TODO: the load screen (rows, sounds, BACK to the CONTINUE row) is made here; X6's memory card screen is not read (docs/gaps.md, "Save and CONTINUE")
+                SlotMenu.Result r = loadMenu.update(pressed);
+                if (r == SlotMenu.Result.BACK) {
+                    enter(Phase.MENU);
+                    row = ROW_CONTINUE;
+                } else if (r == SlotMenu.Result.LOADED) {
+                    continuing = true;
+                    fade.out(FADE_SPEED);
+                }
+            }
         }
     }
 
@@ -183,10 +222,13 @@ public final class FrontEnd {
             row = (row + 1) % ROWS;
             sfx.play(0, SOUND_MOVE);
         } else if ((pressed & MENU_PICK) != 0 && row == 0) {
-            // TODO: CONTINUE (row 1) and the two new-game cheats on row 0 are not made (docs/gaps.md, "Front end")
+            // TODO: the two new-game cheats on row 0 are not made (docs/gaps.md, "Front end")
             sfx.play(0, SOUND_PICK);
             starting = true;
             fade.out(FADE_SPEED);
+        } else if ((pressed & MENU_PICK) != 0 && row == ROW_CONTINUE) {
+            sfx.play(0, SOUND_PICK);
+            fadeTo(Phase.CONTINUE);
         } else if ((pressed & MENU_PICK) != 0 && row == ROW_OPTION) {
             sfx.play(0, SOUND_PICK);
             fadeTo(Phase.OPTIONS);
@@ -211,6 +253,9 @@ public final class FrontEnd {
             fade.in(FADE_SPEED);
         } else if (next == Phase.OPTIONS) {
             options.open();
+            fade.clear();
+        } else if (next == Phase.CONTINUE) {
+            loadMenu.open(slotSource.get());
             fade.clear();
         } else {
             fade.clear();
