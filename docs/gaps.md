@@ -215,7 +215,9 @@ Each line names what is guessed or missing, where it is in the code, and the sou
 ## Commander Yammark's stage
 
 - Worm Spider: the water jumper (`id` 2) is not made (no record uses it here).
-- Killer Moth: the ENTER variant (`id` ≠ 0) is not made (no record uses it).
+- Killer Moth: no record of this stage uses the ENTER variant (`id` ≠ 0), so only Sim tests run it
+  (no play check). Its delay and its start point use `World.rng` in place of `GetRNG() & 7` and
+  `GetRNG() & 15`, so the random sequence is not the game's. `game/enemy/yammark/KillerMoth.java`
 - Nightmare Insect: its boxes are not centred; they are mirrored with the facing. Only weapon ids 1,
   10 and 54 destroy it, so with X's buster and sabre it only makes the husk (as in the game).
 - Commander Yammark: the Zero patterns (drone lance) and the stun (ids 8, 17, 44) are not made; his
