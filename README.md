@@ -126,6 +126,15 @@ OPTION screen of the main menu.
 
 On the menus, W and S (or Up and Down) choose, and Enter or K picks.
 
+## Saves
+
+After a stage clear, the game asks if you want to save, before the stage select
+screen. There are 3 slots. A save keeps the lives, the Nightmare Souls, the Rescue
+Reploids, the armour parts, the cleared stages and the last stage on the select
+screen. CONTINUE on the main menu loads a slot and opens the stage select screen. The
+slots are JSON files (`slot-1.json` to `slot-3.json`) in `~/.mmx-x6/saves/`;
+`-Dmmx.saveDir=DIR` uses another folder.
+
 ## Debug options
 
 For developers, these Java properties change how the game starts
@@ -135,7 +144,8 @@ For developers, these Java properties change how the game starts
 |-------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `-Dmmx.stage=KEY`                   | start this stage without the select screen                                                                                                                |
 | `-Dmmx.level=PATH`                  | play a level file in the X6 TMX profile; it is checked first, a rejected file shows the reasons on an error screen, and ESC closes the game               |
-| `-Dmmx.front=NAME`                  | start the front end at `ready` (default), `logo`, `load`, `opening`, `title`, `menu` or `options`; `select` starts at the stage select screen             |
+| `-Dmmx.front=NAME`                  | start the front end at `ready` (default), `logo`, `load`, `opening`, `title`, `menu`, `options` or `continue`; `select` starts at the stage select screen, `save` at the save screen |
+| `-Dmmx.saveDir=DIR`                 | read and write the save slots in DIR in place of `~/.mmx-x6/saves/`                                                                                       |
 | `-Dmmx.checkpoint=N`                | start at checkpoint N (intro 0–2, Yammark 0–3, Wolfang 0–5, Heatnix 0–7, Scaravich 0–2, Turtloid 0–5, Sheldon 0–3); an N out of range is ignored          |
 | `-Dmmx.startX=X -Dmmx.startY=Y`     | start standing at a point, with wide camera limits                                                                                                        |
 | `-Dmmx.debug=true`                  | start with the F1 view on                                                                                                                                 |
