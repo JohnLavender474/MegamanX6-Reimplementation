@@ -200,7 +200,7 @@ public final class IceBlock extends Entity {
         }
         if ((f & TerrainMover.FLOOR) != 0) {
             vy = -HOP_UP;
-            // TODO: each landing's Quake2(8, 2, 2) screen shake is not done (docs/gaps.md, "Screen shake")
+            w.quake2(8, 2, 2);
             w.sfx.play(2, 17);
         }
         if (w.offScreen(x, y, 240, 64)) {

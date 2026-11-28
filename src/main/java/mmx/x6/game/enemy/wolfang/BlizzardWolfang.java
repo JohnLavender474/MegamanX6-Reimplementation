@@ -263,7 +263,7 @@ public final class BlizzardWolfang extends Maverick {
             case 2 -> {
                 if (air(w)) {
                     w.sfx.play(2, 18);
-                    // TODO: the landing's Rumble(8) is not done (docs/gaps.md, "Screen shake")
+                    // TODO: the landing's Rumble(8) is not done (docs/gaps.md, "Controller vibration")
                     anim.play(4);
                     sub = 3;
                     timer = 0;

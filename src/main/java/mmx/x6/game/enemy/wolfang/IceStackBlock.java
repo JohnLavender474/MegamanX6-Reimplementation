@@ -358,7 +358,10 @@ public final class IceStackBlock extends Entity implements Solid {
                 if (TileRules.isObjectSolid(w.grid.at(px, y + 24))) {
                     y = (float) Math.floor((y + 24) / 16f) * 16 - 24;
                     w.sfx.play(2, 17);
-                    // TODO: the row landing's Quake2(16, 3, 1) screen shake is not done (docs/gaps.md, "Screen shake")
+                    // TODO: "when the block is drawn" is read as the block point on screen with no margin (docs/gaps.md, "Screen shake")
+                    if (!w.offScreen(x, y, 0, 0)) {
+                        w.quake2(16, 3, 1);
+                    }
                     landed = true;
                     w.add(gapFiller(w, x + GAP[kind - 1], y));
                     if (y >= 977 && y <= 1022 || y >= 737 && y <= 782) {

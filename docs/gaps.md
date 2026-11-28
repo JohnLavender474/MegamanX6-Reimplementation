@@ -133,8 +133,8 @@ Each line names what is guessed or missing, where it is in the code, and the sou
   bomb 14, fire pillar 20–22. The rest is a guess from the strips. `game/boss/D1000.java`
 - WARNING: plain blinking text for 470 updates; the 22 rays are not drawn.
   `game/boss/BossWarning.java` (`docs/engine.md`, "Boss entry and exit")
-- Not done: the rock fall and screen quakes at the landing, the core's energy particles, the RAM's
-  screen shake, the bomb's landing rumble.
+- Not done: the rock fall at the landing, the core's energy particles, the bomb's landing rumble.
+  The quakes of the landing, the RAM and the stun are in ("Screen shake").
 - RAM wind-up: the body moves its y 2 px per update toward X's y, with no offset and no limit, as
   `0x800EE58C` does. Before 2026-10-26 it moved toward 90 px above X (kept between y 256 and 352),
   which took the body half off the top of the screen.

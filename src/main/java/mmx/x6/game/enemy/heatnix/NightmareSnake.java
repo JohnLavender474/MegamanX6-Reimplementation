@@ -364,8 +364,9 @@ public final class NightmareSnake extends Entity {
     }
 
     private void wallHit(World w) {
-        // TODO: the wall hits' Rumble(3) and Quake2(60, 2, 1) screen shake are not done (docs/gaps.md, "Screen shake")
+        // TODO: the wall hits' Rumble(3) is not done (docs/gaps.md, "Controller vibration")
         w.sfx.play(2, 24);
+        w.quake2(60, 2, 1);
         timer = 60;
     }
 
