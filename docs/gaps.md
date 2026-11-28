@@ -75,6 +75,11 @@ Each line names what is guessed or missing, where it is in the code, and the sou
   `game/fx/Explosion.java` (`docs/engine.md`, "Death, debris and drops")
 - Death orbs: misc type 17 is not read; 3 waves of 8 circles at 2.5 px/update. `game/fx/Orb.java`
   (`docs/players/ladder-hurt-events.md`, "Death")
+- Items (main type 47): the item sprites are not in any export (no item folder in
+  `assets/sprites/enemies/`, and none of the bank sheets in `assets/sprites/banks/` shows them; the
+  animation table `0x800787C0` of the main 47 kit names sprites 0–118 of a bank that is not
+  exported). Each item is drawn as two circles: red for life energy, blue for weapon energy, green
+  for kind `0x26`; radius 4 for a small item and 7 for a large one. `game/enemy/Item.java`
 - Charge effect: the glow palettes (38, 41) are not drawn; 4 small blue circles orbit X while the
   buster charges, faster at level 2. `screen/StageScreen.java` (`docs/players/attacks.md`, "Charge")
 
@@ -173,7 +178,8 @@ Each line names what is guessed or missing, where it is in the code, and the sou
   Heatnix 4, Scaravich 4, Turtloid 0, Sheldon 1). So the Heatnix and Scaravich grey blocks, the
   Wolfang shadows and the Sheldon bugs exist; the rain of Effect 6, the crates of Effect 5, the fire
   ring of Effect 3 and the darkness of Effect 8 are not made. `stage/Stages.java`
-- Items (main type 47), talk zones (Alia), palette cycles, scenery (Turtloid misc 20): not made.
+- Talk zones (Alia), palette cycles, scenery (Turtloid misc 20): not made. Items (main type 47): see
+  "Item drops".
 - Screen shake: `Rumble` and `Quake` / `Quake2` are not done (Monbando's slam, the grey block, the
   rolls of Rainy Turtloid and Nightmare Snake, the ice block hops and rows, Blizzard Wolfang's
   landing).
@@ -300,7 +306,8 @@ Each line names what is guessed or missing, where it is in the code, and the sou
   54, no X weapon), the Hard balls (gold, purple) and the extra falling balls of boss levels 1–3 are
   not made. `GroundScaravich.java`
 - Not made: the shaft tile animators and the room dimmer (stage logic 29), the palette cycles, the
-  talk zones, the items (main 47), stage object 26 and the hidden area (stage 21).
+  talk zones, the placed item `id` 4 (main 47; see "Item drops"), stage object 26 and the hidden
+  area (stage 21).
 
 ## Shield Sheldon's stage
 
@@ -325,7 +332,8 @@ Each line names what is guessed or missing, where it is in the code, and the sou
   damage is 0 (the docs say 1 after the scaling [likely]). The second shield of the high catch waits
   for the first one; at `act4` 2 it flies to the floor point as the table says. `ShieldSheldon.java`
 - Not made: the start scenery (misc 14), the Nightmare crates (Nightmare Effect 5 only), the palette
-  cycles (stage logic 3), the talk zones, the item, the hidden area (stage 22).
+  cycles (stage logic 3), the talk zones, the placed item `id` 6 (see "Item drops"), the hidden area
+  (stage 22).
 
 ## Front end
 
@@ -366,10 +374,47 @@ load, opening, title, menu), the fades (32 updates: `FadeTask` moves a level of 
 - Display: the 512 × 240 title and menu are stretched to the 4:3 window (x × 1.875, y × 3), as a
   PS1 shows display mode 1.
 
-## Skipped on purpose
+## Item drops
 
-- Item drops (health, weapon energy, extra lives): the drop weights exist, the drops are out of
-  scope. (`docs/engine.md`, "Death, debris and drops")
+`DropItem(obj, table)` is `game/enemy/DropItem.java`; the item object (main type 47) is
+`game/enemy/Item.java`. From `docs/engine.md` ("Death, debris and drops"): no roll on Hard
+(difficulty ≥ 2), one random byte (`World.rng`) against the cumulative weights of tables 6–23, the
+item kind as the item's kind, no drop for a kill by weapon id 55 (Mettaur D2 and the Guardian only).
+The main 47 object has no behaviour sheet; only the RE kit (`docs/re/work/gate-stage-2/kits/main-47/`)
+names its engine calls. So these are guesses:
+
+- The roll: the slots are tested in the column order of the table (none, `0x20`, `0x21`, `0x23`,
+  `0x24`, `0x26`), and a slot is picked when the byte is below the running sum. So each slot gets
+  exactly its weight out of 256.
+- Tables 0–5 give one fixed item (255 for one slot), but the docs do not say which slot. They drop
+  nothing. No object in this game uses them.
+- The item kinds are the docs' guess: `0x20` / `0x21` small / large life energy, `0x23` / `0x24`
+  small / large weapon energy, `0x26` an extra life.
+- Life energy: 2 HP (small) and 8 HP (large). The heal copies the Rescue Reploid heal
+  (`docs/enemies/rescue-reploid.md`, HEAL): the other objects pause, X is locked, 1 HP every 4
+  updates with sound bank 0 id 13, up to the maximum (32). When the HP is full at the pickup, the
+  item goes away with no effect. The kit shows `SetStopFlags` and `PlaySound` calls, so a pause
+  with a sound is likely; the rate, the amounts and the sound ids are not read.
+- Weapon energy: X has no weapon gauges in this game, so the item goes away with no effect. (The kit
+  names `WeaponEnergyRefill` with 4 units, 16 units and full, but which kind gives which is not read.)
+- Kind `0x26`: `Progress.lives` + 1 up to 9, with sound bank 0 id 21 below the cap (as the Rescue
+  Reploid does). No other sound.
+- Pickup: the item's terrain box overlaps X's terrain box (`TerrainBoxOverlap` in the kit). The item
+  box is 12 × 12 px on the item point (not read).
+- Fall: gravity 0.25 px/update², fall speed up to 6 px/update, with the player's tile rules (not
+  read; the kit shows `MoveObject2` and `CollideCheck`). It does not move sideways.
+- Life time: a dropped item goes away after 300 updates and blinks (2 updates on, 2 off) in the last
+  90 (not read; the kit reads `frame_count` and a timer at `+0x80`). A placed item stays.
+- Off screen: an item more than 64 px outside the view is deleted (`OffScreenCheck`, [-64, 384) ×
+  [-64, 304)); a placed item can then spawn again (`DeleteObject2`). A placed item that X picks up
+  does not come back until a restart (the pickup path ends in `DeleteObject3`) [likely].
+- Placed items: only records with a known kind (`id` 32, 33, 35, 36 and 38, as listed above) are made: Ground
+  Scaravich (two `id` 33) and Rainy Turtloid section 1 (five `id` 32, two `id` 33). The records with
+  other ids (heart tanks, sub tanks or other parts, for example `id` 0–7, 34, 39, 41, 42) are not
+  made, and the item is not added to the level-file catalog.
+- `ClearEnemies` keeps items (main type 47), so a boss gate does not remove them.
+- No item for the Killer Moth (drop table 18 in its sheet): another piece of work owns
+  `KillerMoth.java`.
 
 ## User levels
 

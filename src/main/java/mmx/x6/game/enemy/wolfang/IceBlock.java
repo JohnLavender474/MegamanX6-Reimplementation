@@ -4,6 +4,7 @@ import mmx.x6.anim.Animator;
 import mmx.x6.game.DamageTables;
 import mmx.x6.game.Entity;
 import mmx.x6.game.World;
+import mmx.x6.game.enemy.DropItem;
 import mmx.x6.game.fx.Debris;
 import mmx.x6.physics.Body;
 import mmx.x6.physics.Rect;
@@ -211,6 +212,9 @@ public final class IceBlock extends Entity {
     @Override
     public void onKilled(World w, int weaponId) {
         dead = true;
+        if (mode == Mode.BLOCK_LEFT || mode == Mode.BLOCK_RIGHT || mode == Mode.HOPPER) {
+            DropItem.drop(w, this, 21);
+        }
         Debris.spawn(w, SET, DEBRIS, x, y);
     }
 

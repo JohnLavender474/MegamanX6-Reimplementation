@@ -6,6 +6,7 @@ import mmx.x6.anim.BankSheetAnims;
 import mmx.x6.game.DamageTables;
 import mmx.x6.game.Entity;
 import mmx.x6.game.World;
+import mmx.x6.game.enemy.DropItem;
 import mmx.x6.game.enemy.Projectile;
 import mmx.x6.game.fx.Debris;
 import mmx.x6.game.fx.Explosion;
@@ -173,7 +174,7 @@ public final class FallingRock extends Entity {
 
     @Override
     public void onKilled(World w, int weaponId) {
-        // TODO: the item roll DropItem(table 18) is not made; there are no item drops (docs/gaps.md, "Skipped on purpose")
+        DropItem.drop(w, this, 18);
         breakUp(w);
     }
 

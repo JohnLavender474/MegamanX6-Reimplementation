@@ -3,6 +3,7 @@ package mmx.x6.game.enemy.yammark;
 import mmx.x6.game.DamageTables;
 import mmx.x6.game.Solid;
 import mmx.x6.game.World;
+import mmx.x6.game.enemy.DropItem;
 import mmx.x6.game.enemy.Enemy;
 import mmx.x6.game.fx.Explosion;
 import mmx.x6.level.RecordDef;
@@ -172,6 +173,7 @@ public final class Caterpirade extends Enemy implements Solid {
     @Override
     protected void onDeath(World w) {
         w.add(new Explosion(w, x, y));
+        DropItem.drop(w, this, 16);
     }
 
     @Override

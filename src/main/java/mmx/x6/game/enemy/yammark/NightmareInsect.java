@@ -4,6 +4,7 @@ import mmx.x6.anim.Animator;
 import mmx.x6.game.DamageTables;
 import mmx.x6.game.Entity;
 import mmx.x6.game.World;
+import mmx.x6.game.enemy.DropItem;
 import mmx.x6.game.enemy.Enemy;
 import mmx.x6.game.fx.Debris;
 import mmx.x6.game.fx.Explosion;
@@ -116,6 +117,7 @@ public final class NightmareInsect extends Enemy {
         w.add(new Explosion(w, x, y));
         Debris.spawn(w, SET, new int[] {8, 9, 10, 11}, x, y);
         if (weaponId == 1 || weaponId == 10 || weaponId == 54) {
+            DropItem.drop(w, this, 21);
             dead = true;
             w.spawner.released(record);
             return;

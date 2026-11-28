@@ -2,6 +2,7 @@ package mmx.x6.game.enemy.turtloid;
 
 import mmx.x6.game.DamageTables;
 import mmx.x6.game.World;
+import mmx.x6.game.enemy.DropItem;
 import mmx.x6.game.enemy.Enemy;
 import mmx.x6.game.enemy.Projectile;
 import mmx.x6.game.fx.Debris;
@@ -165,6 +166,7 @@ public final class BattonBoneB81 extends Enemy {
         }
         w.add(new Explosion(w, x, y));
         Debris.spawn(w, SET, new int[] {4, 5, 6, 7}, x, y);
+        DropItem.drop(w, this, 20);
     }
 
     @Override

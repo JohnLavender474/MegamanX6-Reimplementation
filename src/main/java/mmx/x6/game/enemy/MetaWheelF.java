@@ -120,5 +120,6 @@ public final class MetaWheelF extends Enemy {
     protected void onDeath(World w) {
         Explosion.around(w, x, y, 5, 16);
         Debris.spawn(w, "meta-wheel-f", new int[] {8, 9, 10}, x, y);
+        DropItem.drop(w, this, 20);
     }
 }

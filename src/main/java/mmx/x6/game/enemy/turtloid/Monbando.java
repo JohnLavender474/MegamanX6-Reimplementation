@@ -3,6 +3,7 @@ package mmx.x6.game.enemy.turtloid;
 import mmx.x6.game.DamageTables;
 import mmx.x6.game.Entity;
 import mmx.x6.game.World;
+import mmx.x6.game.enemy.DropItem;
 import mmx.x6.game.enemy.Enemy;
 import mmx.x6.game.enemy.Projectile;
 import mmx.x6.game.fx.Debris;
@@ -120,6 +121,7 @@ public final class Monbando extends Enemy {
     protected void onDeath(World w) {
         w.add(new Explosion(w, x, y));
         Debris.spawn(w, SET, new int[] {7, 8, 9, 10}, x, y);
+        DropItem.drop(w, this, 21);
     }
 
     @Override

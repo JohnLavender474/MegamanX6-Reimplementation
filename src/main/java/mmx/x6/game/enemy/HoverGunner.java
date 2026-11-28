@@ -204,6 +204,7 @@ public final class HoverGunner extends Enemy {
     @Override
     protected void onDeath(World w) {
         w.add(new Explosion(w, x, y));
+        DropItem.drop(w, this, 18);
         Debris.spawn(w, "hover-gunner", new int[] {8, 9, 10, 11, 12}, x, y);
     }
 }

@@ -4,6 +4,7 @@ import mmx.x6.anim.Animator;
 import mmx.x6.game.DamageTables;
 import mmx.x6.game.Entity;
 import mmx.x6.game.World;
+import mmx.x6.game.enemy.DropItem;
 import mmx.x6.game.enemy.Projectile;
 import mmx.x6.game.fx.Debris;
 import mmx.x6.game.fx.Explosion;
@@ -190,10 +191,10 @@ public final class Guardian extends Entity {
         return open ? box(-21, -26, 42, 16) : box(-17, -16, 10, 34);
     }
 
-    void bodyKilled(World w) {
+    void bodyKilled(World w, int weaponId) {
         w.add(new Explosion(w, x, y));
         Debris.spawn(w, set, DEBRIS, x, y);
-        // TODO: the drop roll (table 20) is not made; there are no item drops (docs/gaps.md, "Skipped on purpose")
+        DropItem.dropUnlessWeapon55(w, this, 20, weaponId);
         go(Step.DYING);
         damageTable = null;
         contactDamage = 0;
@@ -258,7 +259,7 @@ public final class Guardian extends Entity {
         @Override
         public void onKilled(World w, int weaponId) {
             dead = true;
-            g.bodyKilled(w);
+            g.bodyKilled(w, weaponId);
         }
 
         @Override
