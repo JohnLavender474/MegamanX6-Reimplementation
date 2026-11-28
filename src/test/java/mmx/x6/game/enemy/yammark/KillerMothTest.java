@@ -24,6 +24,7 @@ class KillerMothTest {
     private static final float FLOOR_Y = 160;
     private static final int HOME_X = 200;
     private static final int HOME_Y = 100;
+    private static final long SPREAD = 0x9E3779B97F4A7C15L;
     private static final Set<Integer> APPEAR_UPDATES = Set.of(2, 10, 18, 34, 50, 66, 82, 98);
     private static final Set<String> START_POINTS = new HashSet<>();
 
@@ -81,7 +82,7 @@ class KillerMothTest {
     private static Sim entering(int wantedEdge, float playerX) {
         for (long seed = 0; seed < 200; seed++) {
             Sim s = flat(playerX, 0);
-            s.world.rng.setSeed(seed);
+            s.world.rng.setSeed(seed * SPREAD);
             KillerMoth m = moth(s, 1, HOME_X, HOME_Y);
             stepUntilVisible(s, m, 120);
             if (edge(m) == wantedEdge) {
@@ -151,7 +152,7 @@ class KillerMothTest {
         Set<Integer> delays = new HashSet<>();
         for (long seed = 0; seed < 64; seed++) {
             Sim s = flat(40, 0);
-            s.world.rng.setSeed(seed);
+            s.world.rng.setSeed(seed * SPREAD);
             KillerMoth m = moth(s, 1, HOME_X, HOME_Y);
             int at = stepUntilVisible(s, m, 120);
             assertTrue(APPEAR_UPDATES.contains(at), "appeared at update " + at);
