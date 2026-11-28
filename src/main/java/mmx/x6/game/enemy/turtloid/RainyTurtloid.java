@@ -144,7 +144,9 @@ public final class RainyTurtloid extends Maverick {
             }
             case 3 -> {
                 if (timer == 28) {
+                    // TODO: the Rumble(3) is not done (docs/gaps.md, "Controller vibration")
                     w.sfx.play(2, 57);
+                    w.quake(60, 2, 2);
                 }
                 if (timer >= 100) {
                     // TODO: Rainy Turtloid's text box before the fight is not shown (docs/gaps.md, "Maverick text")
@@ -155,7 +157,9 @@ public final class RainyTurtloid extends Maverick {
             }
             case 4 -> {
                 if (timer == 13) {
+                    // TODO: the Rumble(5) is not done (docs/gaps.md, "Controller vibration")
                     w.sfx.play(2, 57);
+                    w.quake(60, 2, 2);
                 }
                 if (anim.finished()) {
                     anim.play(10);
@@ -295,7 +299,7 @@ public final class RainyTurtloid extends Maverick {
                     boolean right = x >= rightX();
                     x = clampX(x);
                     vx = 0;
-                    impact(w);
+                    impact(w, step == Step.BUBBLE_ROLL && !right ? 30 : 90);
                     if (step == Step.BUBBLE_ROLL) {
                         hitWall(w, right);
                     }
@@ -315,7 +319,7 @@ public final class RainyTurtloid extends Maverick {
                 if (y <= ceilingY()) {
                     y = ceilingY();
                     vy = 0;
-                    impact(w);
+                    impact(w, 90);
                     count++;
                     sub = 7;
                     timer = 0;
@@ -341,7 +345,7 @@ public final class RainyTurtloid extends Maverick {
                 if (y >= floorY()) {
                     y = floorY();
                     vx = vy = gravity = 0;
-                    impact(w);
+                    impact(w, 90);
                     count++;
                     sub = 5;
                     timer = 0;
@@ -377,9 +381,10 @@ public final class RainyTurtloid extends Maverick {
         }
     }
 
-    private void impact(World w) {
-        // TODO: the impacts' Rumble(3) and Quake(90, 2, 3) screen shake are not done (docs/gaps.md, "Screen shake")
+    private void impact(World w, int quakeTime) {
+        // TODO: the impacts' Rumble(3) is not done (docs/gaps.md, "Controller vibration")
         w.sfx.play(2, 63);
+        w.quake(quakeTime, 2, 3);
     }
 
     private void hitWall(World w, boolean right) {

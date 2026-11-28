@@ -254,7 +254,7 @@ public final class ShieldSheldon extends Maverick {
             case 3 -> {
                 if (fly(route[leg], 6 + leg / 2f, 5)) {
                     w.sfx.play(2, 85);
-                    // TODO: Rumble(6) at each point is not done (docs/gaps.md, "Screen shake")
+                    // TODO: Rumble(6) at each point is not done (docs/gaps.md, "Controller vibration")
                     if (leg == 2) {
                         anim.play(0);
                     }

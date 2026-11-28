@@ -98,7 +98,8 @@ public final class Monbando extends Enemy {
     private void fire(World w) {
         float dir = faceRight ? 1 : -1;
         if (kind == 0) {
-            // TODO: the slam's Rumble(5) and Quake2(8, 2, 2) screen shake are not done (docs/gaps.md, "Screen shake")
+            // TODO: the slam's Rumble(5) is not done (docs/gaps.md, "Controller vibration")
+            w.quake2(8, 2, 2);
             for (int i = 0; i < 3; i++) {
                 w.sfx.play(2, 29);
                 w.add(new Wave(w, x + dir * 36, y + 8, faceRight, i * 6));

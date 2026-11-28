@@ -56,7 +56,11 @@ public final class GreyBlock extends Entity implements Solid {
                     if (onFloor(w)) {
                         y = (float) Math.floor((y + 24) / 16) * 16 - 24;
                         w.sfx.play(2, 82);
-                        // TODO: the landing's Rumble(5) and Quake2(90, 2, 2) screen shake are not done (docs/gaps.md, "Screen shake")
+                        // TODO: the landing's Rumble(5) is not done (docs/gaps.md, "Controller vibration")
+                        // TODO: "when the block is drawn" is read as the block point on screen with no margin (docs/gaps.md, "Screen shake")
+                        if (!w.offScreen(x, y, 0, 0)) {
+                            w.quake2(90, 2, 2);
+                        }
                         step = Step.REST;
                         timer = 181;
                     }

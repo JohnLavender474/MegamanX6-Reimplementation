@@ -139,7 +139,9 @@ public final class D1000 extends Entity implements GoalMember {
                 y += speedY;
                 if (y >= CROUCH_Y) {
                     y = CROUCH_Y;
+                    // TODO: the Rumble(3) is not done (docs/gaps.md, "Controller vibration")
                     w.sfx.play(2, 5);
+                    w.quake(20, 4, 2);
                     anim.play(8);
                     sub = 3;
                     timer = 0;
@@ -147,6 +149,9 @@ public final class D1000 extends Entity implements GoalMember {
             }
             case 3 -> {
                 timer++;
+                if (timer == 20) {
+                    w.quake(20, 2, 2);
+                }
                 if (timer == 120) {
                     core = new D1000Core(w, this, coreXFor(w.player.x));
                     w.add(core);
@@ -321,7 +326,9 @@ public final class D1000 extends Entity implements GoalMember {
                 float edge = ramDir > 0 ? x + 56 : x - 56;
                 if (ramDir > 0 && edge >= RIGHT_WALL_INNER || ramDir < 0 && edge <= LEFT_WALL_INNER) {
                     x = ramDir > 0 ? RIGHT_WALL_INNER - 56 : LEFT_WALL_INNER + 56;
+                    // TODO: the Rumble(3) is not done (docs/gaps.md, "Controller vibration")
                     w.sfx.play(2, 5);
+                    w.quake(-106, 4, 2);
                     dentWall(w, ramDir);
                     sub = 2;
                     timer = 0;
@@ -393,7 +400,9 @@ public final class D1000 extends Entity implements GoalMember {
                 y += speedY;
                 if (y >= CROUCH_Y) {
                     y = CROUCH_Y;
+                    // TODO: the Rumble(3) is not done (docs/gaps.md, "Controller vibration")
                     w.sfx.play(2, 5);
+                    w.quake(60, 4, 2);
                     anim.play(8);
                     sub = 1;
                     timer = 0;

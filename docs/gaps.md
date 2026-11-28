@@ -133,8 +133,8 @@ Each line names what is guessed or missing, where it is in the code, and the sou
   bomb 14, fire pillar 20–22. The rest is a guess from the strips. `game/boss/D1000.java`
 - WARNING: plain blinking text for 470 updates; the 22 rays are not drawn.
   `game/boss/BossWarning.java` (`docs/engine.md`, "Boss entry and exit")
-- Not done: the rock fall and screen quakes at the landing, the core's energy particles, the RAM's
-  screen shake, the bomb's landing rumble.
+- Not done: the rock fall at the landing, the core's energy particles, the bomb's landing rumble.
+  The quakes of the landing, the RAM and the stun are in ("Screen shake").
 - RAM wind-up: the body moves its y 2 px per update toward X's y, with no offset and no limit, as
   `0x800EE58C` does. Before 2026-10-26 it moved toward 90 px above X (kept between y 256 and 352),
   which took the body half off the top of the screen.
@@ -174,9 +174,38 @@ Each line names what is guessed or missing, where it is in the code, and the sou
   Wolfang shadows and the Sheldon bugs exist; the rain of Effect 6, the crates of Effect 5, the fire
   ring of Effect 3 and the darkness of Effect 8 are not made. `stage/Stages.java`
 - Items (main type 47), talk zones (Alia), palette cycles, scenery (Turtloid misc 20): not made.
-- Screen shake: `Rumble` and `Quake` / `Quake2` are not done (Monbando's slam, the grey block, the
-  rolls of Rainy Turtloid and Nightmare Snake, the ice block hops and rows, Blizzard Wolfang's
-  landing).
+- Screen shake: `Quake(a, b, c)` and `Quake2(a, b, c)` are `World.quake` and `World.quake2`
+  (`game/Quake.java`, run by `CameraController.update`). The docs give only that each call stores its
+  3 arguments in the layer-0 camera work (`Quake` at `+0x37`, `+0x46`/`+0x3F`, `+0x3D`/`+0x3B`, bit
+  `0x01` of `+0x34`; `Quake2` at `+0x36`, `+0x45`/`+0x3E`, `+0x3C`/`+0x3A`, bit `0x10`), that the
+  camera update skips the `+0x34` handlers during a gate pass, and that a quake moves the layer-0 y in
+  RAM (`shark-3`: 224 to 226 during `Quake(60, 2, 2)`). The code that reads the arguments is not in
+  the docs (`docs/engine.md`, "Screen effects": "Their meaning (strength, time) is a guess"). Guesses:
+  - `a` is the time in updates, read as an unsigned byte (D-1000's `Quake(-106, 4, 2)` is 150
+    updates); `b` is the distance in px; `c` is the number of updates before the direction changes
+    (0 is read as 1).
+  - The offset is y only: +`b` for `c` updates, then −`b` for `c` updates, and so on, for `a`
+    updates; then 0. The x axis does not move.
+  - `Quake` and `Quake2` are two slots that run at the same time; their offsets add. `Quake2` moves
+    the camera in the same way as `Quake`. A new call to a slot replaces its time and restarts its
+    direction and counter at once (the call stores all the bytes).
+  - The offset is added to the layer-0 y after the follow and the limits, with no clamp, so the logic
+    that reads `camera.y()` (spawning, off-screen checks, the pit death) sees it, as the RAM shows.
+    The follow and the limits use the y with no offset, so the camera does not drift. BG layers 1 and
+    2 take their targets from the y with the offset (they follow layer 0).
+  - During a gate pass (X in `GATE_WALK`) the slots do not count down and the offset is 0.
+  - A checkpoint start stops both slots.
+  - "`Quake2` when the block is drawn" (grey block, ice stack row) is read as: the block point is
+    on screen, with no margin.
+  - `ShakeBorders` (the black bars at the screen edge from `game+0xD0`, `+0xD1`) is not drawn; the
+    docs do not say which code writes these bytes.
+  - Not called yet: the D-1000 rock fall quakes are part of the rock fall (not done); Meta Dridler's
+    quakes are part of its 60 updates of extra explosions (not done); the ice fall controller's
+    avalanche shake moves the camera with its own code (below, "Ice fall controller").
+- Controller vibration: `Rumble(n)` is not done (Monbando's slam, the grey block, the rolls of Rainy
+  Turtloid and Nightmare Snake, the D-1000, Blizzard Wolfang's, Ground Scaravich's and Shield
+  Sheldon's moves, the boss explosion). The docs give only the call and that `RumbleUpdate`
+  (`0x80012C54`) plays the vibration patterns; the patterns of each `n` are not read.
 - Shots that hit shots: the Worm Spider ball and the Sea Attacker bubble have 1 HP for weapons with
   `+0x9C` ≠ 0 (`docs/damage.md`); the buster passes through them, and they are made unhittable.
 - Solid objects: `World.solidObject` follows `SolidObject` (`docs/engine.md`, "Solid objects") after

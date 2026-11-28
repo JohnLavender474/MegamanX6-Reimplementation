@@ -39,6 +39,10 @@ public final class CameraController {
     private int tmxLayer2Ox;
     private int tmxLayer2Oy = 640;
 
+    private final Quake quake = new Quake();
+    private final Quake quake2 = new Quake();
+    private int shakeY;
+
     public float easeSpeed = START_EASE;
 
     public void configure(int mode1, int ox1, int oy1, int mode2, int ox2, int oy2) {
@@ -59,6 +63,10 @@ public final class CameraController {
         maxY = tMaxY = cp.maxY();
         easeSpeed = START_EASE;
         follow = false;
+        // TODO: a checkpoint start stops both quakes (docs/gaps.md, "Screen shake")
+        quake.stop();
+        quake2.stop();
+        shakeY = 0;
         lastPx = Float.NaN;
         lastPy = Float.NaN;
         Point off = cp.layer2Offset();
@@ -134,7 +142,27 @@ public final class CameraController {
         return follow;
     }
 
+    public void quake(int a, int b, int c) {
+        quake.start(a, b, c);
+    }
+
+    public void quake2(int a, int b, int c) {
+        quake2.start(a, b, c);
+    }
+
+    public boolean quakeRunning() {
+        return quake.running() || quake2.running();
+    }
+
+    public int shakeY() {
+        return shakeY;
+    }
+
     public void update(float px, float py) {
+        update(px, py, true);
+    }
+
+    public void update(float px, float py, boolean runQuakes) {
         int step = Math.max(1, Math.round(easeSpeed));
         int ipx = (int) Math.floor(px);
         int ipy = (int) Math.floor(py);
@@ -156,13 +184,20 @@ public final class CameraController {
             minY = easeMinY(minY, tMinY, cy2, ipy - cy2, dy, step);
             maxY = easeMaxY(maxY, tMaxY, cy2, ipy - cy2, dy, step);
         }
+        // TODO: both quakes add their offsets to the layer-0 y after the limits, with no clamp; the handlers do not run during a gate pass (docs/gaps.md, "Screen shake")
+        if (runQuakes) {
+            shakeY = quake.step() + quake2.step();
+        } else {
+            shakeY = 0;
+        }
+        float shaken = y + shakeY;
         layer1X = step(layer1Mode, layer1X, target(layer1Mode, x, layer1Ox), true);
         if (layer1Mode != 9) {
-            layer1Y = step(layer1Mode, layer1Y, target(layer1Mode, y, layer1Oy, true), true);
+            layer1Y = step(layer1Mode, layer1Y, target(layer1Mode, shaken, layer1Oy, true), true);
         }
         layer2X = step(layer2Mode, layer2X, target(layer2Mode, x, layer2Ox), false);
         if (layer2Mode != 9) {
-            layer2Y = step(layer2Mode, layer2Y, target(layer2Mode, y, layer2Oy, true), false);
+            layer2Y = step(layer2Mode, layer2Y, target(layer2Mode, shaken, layer2Oy, true), false);
         }
     }
 
@@ -279,7 +314,7 @@ public final class CameraController {
     }
 
     public float y() {
-        return y;
+        return y + shakeY;
     }
 
     public int minX() {

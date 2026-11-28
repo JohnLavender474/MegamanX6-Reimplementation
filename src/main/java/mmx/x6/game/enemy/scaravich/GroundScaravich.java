@@ -467,7 +467,7 @@ public final class GroundScaravich extends Maverick {
                     y += vy;
                     if (y >= floorY() && vy > 0) {
                         y = floorY();
-                        // TODO: the landing's Rumble(5) is not done (docs/gaps.md, "Screen shake")
+                        // TODO: the landing's Rumble(5) is not done (docs/gaps.md, "Controller vibration")
                         if (mode == Mode.LOB) {
                             w.sfx.play(2, 54);
                             mode = Mode.ROLL;
