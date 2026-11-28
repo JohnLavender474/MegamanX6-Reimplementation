@@ -4,6 +4,7 @@ import mmx.x6.anim.Animator;
 import mmx.x6.game.DamageTables;
 import mmx.x6.game.Entity;
 import mmx.x6.game.World;
+import mmx.x6.game.enemy.DropItem;
 import mmx.x6.game.enemy.Enemy;
 import mmx.x6.game.enemy.Projectile;
 import mmx.x6.game.fx.Debris;
@@ -184,6 +185,7 @@ public final class Wolfloid extends Enemy {
     protected void onDeath(World w) {
         w.add(new Explosion(w, x, y));
         Debris.spawn(w, SET, new int[] {19, 20, 21, 22, 23}, x, y);
+        DropItem.drop(w, this, 17);
     }
 
     @Override

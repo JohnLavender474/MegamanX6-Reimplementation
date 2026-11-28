@@ -18,6 +18,7 @@ public class CommonEntityFactory implements EntityFactory {
             case "NightmareShadow", "main_26" -> new NightmareShadow(w, r);
             case "IceSlide", "logic_7" -> new IceSlide(w, r);
             case "NightmareBug" -> new NightmareBug(w, r);
+            case "Item" -> Item.placed(r);
             default -> null;
         };
     }

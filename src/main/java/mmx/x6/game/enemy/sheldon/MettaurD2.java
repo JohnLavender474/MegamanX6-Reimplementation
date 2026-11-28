@@ -5,6 +5,7 @@ import mmx.x6.anim.Animator;
 import mmx.x6.game.DamageTables;
 import mmx.x6.game.Entity;
 import mmx.x6.game.World;
+import mmx.x6.game.enemy.DropItem;
 import mmx.x6.game.enemy.Projectile;
 import mmx.x6.game.fx.Debris;
 import mmx.x6.game.fx.Explosion;
@@ -218,7 +219,7 @@ public final class MettaurD2 extends Entity {
     public void onKilled(World w, int weaponId) {
         w.add(new Explosion(w, x, y));
         Debris.spawn(w, SET, DEBRIS, x, y);
-        // TODO: the drop roll (table 18) is not made; there are no item drops (docs/gaps.md, "Skipped on purpose")
+        DropItem.dropUnlessWeapon55(w, this, 18, weaponId);
         dead = true;
         w.spawner.released(record);
     }

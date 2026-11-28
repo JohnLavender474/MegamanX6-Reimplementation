@@ -2,6 +2,7 @@ package mmx.x6.game.enemy.turtloid;
 
 import mmx.x6.game.DamageTables;
 import mmx.x6.game.World;
+import mmx.x6.game.enemy.DropItem;
 import mmx.x6.game.enemy.Enemy;
 import mmx.x6.game.enemy.Projectile;
 import mmx.x6.game.fx.Debris;
@@ -121,6 +122,7 @@ public final class SeaAttackerST extends Enemy {
     protected void onDeath(World w) {
         Debris.spawn(w, SET, new int[] {4, 5, 6, 7, 8}, x, y);
         w.add(new Explosion(w, x, y));
+        DropItem.drop(w, this, 19);
     }
 
     @Override

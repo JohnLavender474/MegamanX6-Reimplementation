@@ -4,6 +4,7 @@ import mmx.x6.anim.Animator;
 import mmx.x6.game.DamageTables;
 import mmx.x6.game.Entity;
 import mmx.x6.game.World;
+import mmx.x6.game.enemy.DropItem;
 import mmx.x6.game.enemy.Enemy;
 import mmx.x6.game.enemy.Projectile;
 import mmx.x6.game.fx.Explosion;
@@ -148,6 +149,7 @@ public final class WormSpider extends Enemy {
     @Override
     protected void onDeath(World w) {
         w.add(new Explosion(w, x, y));
+        DropItem.drop(w, this, 18);
     }
 
     @Override

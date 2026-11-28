@@ -7,6 +7,7 @@ import mmx.x6.game.DamageTables;
 import mmx.x6.game.Entity;
 import mmx.x6.game.Solid;
 import mmx.x6.game.World;
+import mmx.x6.game.enemy.DropItem;
 import mmx.x6.game.enemy.Projectile;
 import mmx.x6.game.fx.Debris;
 import mmx.x6.game.fx.Explosion;
@@ -65,7 +66,7 @@ public final class TotemPole extends Entity implements Solid {
         }
         if (timer >= DEATH_UPDATES) {
             dead = true;
-            // TODO: the item roll DropItem(table 21) is not made; there are no item drops (docs/gaps.md, "Skipped on purpose")
+            DropItem.drop(w, this, 21);
             for (int py : POLE_Y) {
                 if ((int) y == py) {
                     w.polesCleared++;

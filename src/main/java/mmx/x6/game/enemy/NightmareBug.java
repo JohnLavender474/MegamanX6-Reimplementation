@@ -101,7 +101,7 @@ public final class NightmareBug extends Entity {
     @Override
     public void onKilled(World w, int weaponId) {
         w.add(new Explosion(w, x, y));
-        // TODO: the drop roll (table 18) is not made; there are no item drops (docs/gaps.md, "Skipped on purpose")
+        DropItem.drop(w, this, 18);
         dead = true;
         w.spawner.kept(record);
     }

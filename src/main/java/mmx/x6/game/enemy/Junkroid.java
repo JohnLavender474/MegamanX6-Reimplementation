@@ -109,7 +109,9 @@ public final class Junkroid extends Enemy {
 
     @Override
     protected void onDeath(World w) {
+        DropItem.drop(w, this, 21);
         w.add(new Explosion(w, x, y));
         Debris.spawn(w, "junkroid", new int[] {2, 3, 4, 5}, x, y);
+        DropItem.drop(w, this, 14);
     }
 }
