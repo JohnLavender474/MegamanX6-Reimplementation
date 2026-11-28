@@ -17,6 +17,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.Consumer;
 import mmx.x6.AutoRun;
 import mmx.x6.DataPaths;
 import mmx.x6.audio.Sfx;
@@ -30,6 +31,9 @@ import mmx.x6.input.Bindings;
 import mmx.x6.input.Buttons;
 import mmx.x6.input.Controls;
 import mmx.x6.input.RawInput;
+import mmx.x6.save.SaveGame;
+import mmx.x6.save.SaveSlots;
+import mmx.x6.save.SlotMenu;
 
 public final class FrontEndScreen extends ScreenAdapter {
 
@@ -43,6 +47,7 @@ public final class FrontEndScreen extends ScreenAdapter {
     private final DataPaths paths;
     private final FrontEnd frontEnd;
     private final Runnable startGame;
+    private final Consumer<SaveGame> continueGame;
     private final StepClock clock = new StepClock();
     private final Controls controls;
     private final Buttons buttons = new Buttons();
@@ -65,11 +70,13 @@ public final class FrontEndScreen extends ScreenAdapter {
     private Music music;
     private boolean gameStarted;
 
-    public FrontEndScreen(DataPaths paths, Sfx sfx, Controls controls, Phase start, Runnable startGame) {
+    public FrontEndScreen(DataPaths paths, Sfx sfx, Controls controls, Phase start, Runnable startGame,
+                          SaveSlots saves, Consumer<SaveGame> continueGame) {
         this.paths = paths;
         this.controls = controls;
-        this.frontEnd = new FrontEnd(sfx, start, controls.bindings());
+        this.frontEnd = new FrontEnd(sfx, start, controls.bindings(), saves::list);
         this.startGame = startGame;
+        this.continueGame = continueGame;
         cam.setToOrtho(false, W, H);
         font.getData().setScale(3);
         logo = new MovieFrames(i -> paths.movieFrame("caplogo", i));
@@ -121,6 +128,10 @@ public final class FrontEndScreen extends ScreenAdapter {
                 gameStarted = true;
                 stopMusic();
                 startGame.run();
+            } else if (frontEnd.continueGame() != null) {
+                gameStarted = true;
+                stopMusic();
+                continueGame.accept(frontEnd.continueGame());
             }
         }
         draw();
@@ -189,6 +200,8 @@ public final class FrontEndScreen extends ScreenAdapter {
             drawCentered("Press START", H / 2f - 30);
         } else if (p == Phase.OPTIONS) {
             drawOptions(frontEnd.options());
+        } else if (p == Phase.CONTINUE) {
+            drawSlots(frontEnd.loadMenu());
         } else if (p == Phase.LOGO || p == Phase.OPENING) {
             Texture frame = (p == Phase.LOGO ? logo : opening).frame(frontEnd.movieFrame());
             if (frame != null) {
@@ -251,6 +264,10 @@ public final class FrontEndScreen extends ScreenAdapter {
         }
         font.getData().setScale(3);
         font.setColor(1, 1, 1, 1);
+    }
+
+    private void drawSlots(SlotMenu m) {
+        SlotMenuText.draw(batch, font, m, W, H);
     }
 
     private void drawCentered(String text, float y) {

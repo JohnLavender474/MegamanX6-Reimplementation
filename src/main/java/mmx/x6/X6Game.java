@@ -18,8 +18,12 @@ import mmx.x6.level.Finding;
 import mmx.x6.input.Controls;
 import mmx.x6.input.GdxPads;
 import mmx.x6.render.Assets;
+import mmx.x6.save.SaveGame;
+import mmx.x6.save.SaveSlots;
+import mmx.x6.save.SlotMenu;
 import mmx.x6.screen.FrontEndScreen;
 import mmx.x6.screen.LevelErrorScreen;
+import mmx.x6.screen.SaveScreen;
 import mmx.x6.screen.SelectScreen;
 import mmx.x6.screen.StageScreen;
 import mmx.x6.stage.LoadedStage;
@@ -32,6 +36,7 @@ public final class X6Game extends Game {
     private static final int SELECT_MUSIC = 1;
 
     private final DataPaths paths;
+    private final SaveSlots saves = SaveSlots.fromProperties();
     private Progress progress = new Progress();
     private GameFlow flow;
     private Assets assets;
@@ -58,15 +63,16 @@ public final class X6Game extends Game {
         switch (flow.first()) {
             case STAGE -> startStage(flow.stage());
             case SELECT -> showSelect();
+            case SAVE -> showSave();
             case FRONT_END -> showFrontEnd();
         }
     }
 
     private void show(GameFlow.Screen screen) {
-        if (screen == GameFlow.Screen.FRONT_END) {
-            showFrontEnd();
-        } else {
-            showSelect();
+        switch (screen) {
+            case FRONT_END -> showFrontEnd();
+            case SAVE -> showSave();
+            default -> showSelect();
         }
     }
 
@@ -78,7 +84,8 @@ public final class X6Game extends Game {
         }
         music.stop();
         swap(new FrontEndScreen(paths, systemSfx(), controls, flow.frontStart(),
-                () -> Gdx.app.postRunnable(this::startGame)));
+                () -> Gdx.app.postRunnable(this::startGame), saves,
+                g -> Gdx.app.postRunnable(() -> continueGame(g))));
     }
 
     private Sfx systemSfx() {
@@ -94,6 +101,21 @@ public final class X6Game extends Game {
         startStage(Stages.INTRO);
     }
 
+    private void continueGame(SaveGame g) {
+        progress = g.toProgress();
+        StageDef last = g.select() == null ? null : Stages.byKey(g.select());
+        lastIndex = Math.max(0, Stages.BOSSES.indexOf(last));
+        show(flow.afterContinue());
+    }
+
+    private void showSave() {
+        // TODO: the music stops on the save screen (docs/gaps.md, "Save and CONTINUE")
+        music.stop();
+        String select = Stages.BOSSES.get(lastIndex).key();
+        SlotMenu menu = SlotMenu.save(systemSfx(), saves.list(), SaveGame.of(progress, select), saves::write);
+        swap(new SaveScreen(controls, menu, () -> Gdx.app.postRunnable(() -> show(flow.afterSave()))));
+    }
+
     private void showSelect() {
         music.play(SELECT_MUSIC);
         swap(new SelectScreen(controls, Stages.BOSSES, lastIndex, s -> Gdx.app.postRunnable(() -> startStage(s))));
@@ -107,7 +129,10 @@ public final class X6Game extends Game {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        play(loaded, () -> show(flow.afterStageEscape(def)), () -> show(flow.afterStageClear(def)));
+        play(loaded, () -> show(flow.afterStageEscape(def)), () -> {
+            progress.markCleared(def.key());
+            show(flow.afterStageClear(def));
+        });
     }
 
     private void startLevelFile(String file) {
