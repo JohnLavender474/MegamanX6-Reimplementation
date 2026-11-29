@@ -68,6 +68,11 @@ public final class KillerMoth extends Enemy {
         return step == Step.ENTER && sub < 2;
     }
 
+    @Override
+    protected void facePlayer(World w) {
+        faceRight = x < w.player.x;
+    }
+
     private void startHover() {
         step = Step.HOVER;
         anim.play(0);
