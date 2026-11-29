@@ -29,6 +29,7 @@ import mmx.x6.game.StepClock;
 import mmx.x6.input.Bindings;
 import mmx.x6.input.Buttons;
 import mmx.x6.input.Controls;
+import mmx.x6.input.PadInput;
 import mmx.x6.input.RawInput;
 
 public final class FrontEndScreen extends ScreenAdapter {
@@ -114,7 +115,7 @@ public final class FrontEndScreen extends ScreenAdapter {
         RawInput raw = raw();
         int n = shots.active() ? 1 : clock.advance(delta);
         for (int i = 0; i < n && !gameStarted; i++) {
-            frontEnd.update(held(), i == 0 ? raw : new RawInput(Bindings.NONE, Bindings.NONE, raw.pad()));
+            frontEnd.update(held(), i == 0 ? raw : new RawInput(Bindings.NONE, PadInput.NONE, raw.pad()));
             updates++;
             followPhase();
             if (frontEnd.startGame()) {
@@ -146,7 +147,7 @@ public final class FrontEndScreen extends ScreenAdapter {
 
     private RawInput raw() {
         if (AutoRun.active()) {
-            return new RawInput(Bindings.NONE, Bindings.NONE, controls.pad());
+            return new RawInput(Bindings.NONE, PadInput.NONE, controls.pad());
         }
         int key = Bindings.NONE;
         for (int k = 0; k <= Keys.MAX_KEYCODE && key == Bindings.NONE; k++) {
@@ -235,7 +236,7 @@ public final class FrontEndScreen extends ScreenAdapter {
         } else {
             boolean big = o.page() == OptionsMenu.Page.OPTIONS;
             font.getData().setScale(big ? 3 : 2);
-            float step = big ? 70 : 40;
+            float step = big ? 70 : 32;
             float top = big ? H - 220 : H - 130;
             List<String> rows = o.rows();
             for (int i = 0; i < rows.size(); i++) {

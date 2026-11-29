@@ -111,20 +111,24 @@ of the same version replaces the old one. The first build downloads packr to
 A controller and the keyboard work at the same time. You can change both on the
 OPTION screen of the main menu.
 
-| key     | controller | action                                               |
-|---------|------------|------------------------------------------------------|
-| W A S D | D-pad      | move, climb, aim                                     |
-| K       | Cross      | jump (in the air: Falcon dash)                       |
-| J       | Square     | buster; hold to charge                               |
-| L       | Circle     | dash                                                 |
-| I       | Triangle   | Z-Saber                                              |
-| Q / O   | L1 / R1    | change weapon (no effect yet)                        |
-| Enter   | Start      | Start                                                |
-| R       |            | restart the stage                                    |
-| F1      |            | show collision and hit boxes                         |
-| Esc     |            | go back (stage select or title); quit from the menus |
+| key     | controller          | action                                               |
+|---------|---------------------|------------------------------------------------------|
+| W A S D | D-pad or left stick | move, climb, aim                                     |
+| K       | Cross               | jump (in the air: Falcon dash)                       |
+| J       | Square              | buster; hold to charge                               |
+| L       | Circle              | dash                                                 |
+| I       | Triangle            | Z-Saber                                              |
+| Q / O   | L1 / R1             | change weapon (no effect yet)                        |
+| P       | R2 (right trigger)  | Giga attack (no effect yet)                          |
+| E       | L2 (left trigger)   | no use yet                                           |
+| R-Shift | Select (Back)       | no use yet                                           |
+| Enter   | Start               | Start                                                |
+| R       |                     | restart the stage                                    |
+| F1      |                     | show collision and hit boxes                         |
+| Esc     |                     | go back (stage select or title); quit from the menus |
 
-On the menus, W and S (or Up and Down) choose, and Enter or K picks.
+On the menus, W and S (or Up and Down) choose, and Enter or K picks. A controller row can be bound to
+a button or to one direction of a stick or trigger (shown as `AXIS n+` or `AXIS n-`).
 
 ## Debug options
 
@@ -139,7 +143,7 @@ For developers, these Java properties change how the game starts
 | `-Dmmx.checkpoint=N`                | start at checkpoint N (intro 0–2, Yammark 0–3, Wolfang 0–5, Heatnix 0–7, Scaravich 0–2, Turtloid 0–5, Sheldon 0–3); an N out of range is ignored          |
 | `-Dmmx.startX=X -Dmmx.startY=Y`     | start standing at a point, with wide camera limits                                                                                                        |
 | `-Dmmx.debug=true`                  | start with the F1 view on                                                                                                                                 |
-| `-Dmmx.hold=BITS`                   | hold buttons by their X6 bits (1 right, 2 left, 4 up, 8 down, 16 sabre, 32 buster, 128 jump, 256 dash, 512 next weapon, 1024 previous weapon, 2048 Start) |
+| `-Dmmx.hold=BITS`                   | hold buttons by their X6 bits (1 right, 2 left, 4 up, 8 down, 16 sabre, 32 buster, 128 jump, 256 dash, 512 next weapon, 1024 previous weapon, 2048 Start; 64 Giga attack, 4096 L2 and 8192 Select have no effect) |
 | `-Dmmx.jumpEvery=N`                 | with `mmx.hold`: pulse jump and the held non-direction buttons every N updates                                                                            |
 | `-Dmmx.shot=FILE -Dmmx.shotAfter=N` | save a PNG after N updates and quit (a list such as `300,600` saves one PNG each); keyboard and controller are off, and a red border marks the window     |
 

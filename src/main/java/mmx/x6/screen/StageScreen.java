@@ -28,7 +28,6 @@ import mmx.x6.game.player.Player;
 import mmx.x6.game.StepClock;
 import mmx.x6.game.Weapon;
 import mmx.x6.game.World;
-import mmx.x6.input.Bindings;
 import mmx.x6.input.Buttons;
 import mmx.x6.input.Controls;
 import mmx.x6.level.Checkpoint;
@@ -154,7 +153,7 @@ public final class StageScreen extends ScreenAdapter {
             debug = !debug;
         }
         if (world.flow.state() == StageFlow.State.CLEAR) {
-            if (Gdx.input.isKeyJustPressed(Keys.ANY_KEY) || controls.padPressed() != Bindings.NONE) {
+            if (Gdx.input.isKeyJustPressed(Keys.ANY_KEY) || !controls.padPressed().isNone()) {
                 cleared.run();
                 return true;
             }

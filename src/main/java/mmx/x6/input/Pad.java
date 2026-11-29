@@ -8,5 +8,11 @@ public interface Pad {
 
     int buttonCount();
 
-    int defaultCode(PadButton b);
+    float axis(int index);
+
+    int axisCount();
+
+    PadInput defaultInput(PadButton b);
+
+    PadInput defaultAlt(PadButton b);
 }

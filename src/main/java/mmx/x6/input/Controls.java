@@ -9,7 +9,8 @@ public final class Controls {
     private final Supplier<Pad> source;
     private Pad pad;
     private boolean[] down = new boolean[0];
-    private int padPressed = Bindings.NONE;
+    private int[] axisDir = new int[0];
+    private PadInput padPressed = PadInput.NONE;
 
     public Controls(Bindings bindings, Supplier<Pad> source) {
         this.bindings = bindings;
@@ -20,21 +21,38 @@ public final class Controls {
         Pad now = source.get();
         boolean fresh = now != pad;
         pad = now;
-        padPressed = Bindings.NONE;
+        padPressed = PadInput.NONE;
         if (pad == null) {
             down = new boolean[0];
+            axisDir = new int[0];
             return;
         }
-        if (fresh || down.length != pad.buttonCount()) {
+        if (fresh || down.length != pad.buttonCount() || axisDir.length != pad.axisCount()) {
             down = new boolean[pad.buttonCount()];
+            axisDir = new int[pad.axisCount()];
             fresh = true;
         }
         for (int code = 0; code < down.length; code++) {
             boolean d = pad.button(code);
-            if (d && !down[code] && !fresh && padPressed == Bindings.NONE) {
-                padPressed = code;
+            if (d && !down[code] && !fresh && padPressed.isNone()) {
+                padPressed = PadInput.button(code);
             }
             down[code] = d;
+        }
+        for (int i = 0; i < axisDir.length; i++) {
+            float v = pad.axis(i);
+            int dir = axisDir[i];
+            if (v > Bindings.DEAD_ZONE) {
+                dir = 1;
+            } else if (v < -Bindings.DEAD_ZONE) {
+                dir = -1;
+            } else if (Math.abs(v) < Bindings.RECENTRE) {
+                dir = 0;
+            }
+            if (dir != 0 && dir != axisDir[i] && !fresh && padPressed.isNone()) {
+                padPressed = PadInput.axis(i, dir);
+            }
+            axisDir[i] = dir;
         }
     }
 
@@ -46,7 +64,7 @@ public final class Controls {
         return pad;
     }
 
-    public int padPressed() {
+    public PadInput padPressed() {
         return padPressed;
     }
 

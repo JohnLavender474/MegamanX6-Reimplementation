@@ -8,6 +8,7 @@ import mmx.x6.input.Bindings;
 import mmx.x6.input.Buttons;
 import mmx.x6.input.Pad;
 import mmx.x6.input.PadButton;
+import mmx.x6.input.PadInput;
 import mmx.x6.input.RawInput;
 
 public final class OptionsMenu {
@@ -137,8 +138,8 @@ public final class OptionsMenu {
     private void bindFrom(RawInput raw) {
         if (page == Page.KEYBOARD && raw.key() != Bindings.NONE) {
             bindings.bindKey(waiting, raw.key());
-        } else if (page == Page.CONTROLLER && raw.padButton() != Bindings.NONE) {
-            bindings.bindPad(pad, waiting, raw.padButton());
+        } else if (page == Page.CONTROLLER && !raw.padInput().isNone()) {
+            bindings.bindPad(pad, waiting, raw.padInput());
         } else {
             return;
         }
@@ -173,7 +174,7 @@ public final class OptionsMenu {
         if (waiting == null) {
             return null;
         }
-        return (page == Page.KEYBOARD ? "Press a key for " : "Press a controller button for ") + waiting.label;
+        return (page == Page.KEYBOARD ? "Press a key for " : "Press a button or move a stick for ") + waiting.label;
     }
 
     private String codeName(PadButton b) {
@@ -185,15 +186,23 @@ public final class OptionsMenu {
         if (pad == null) {
             return "-";
         }
-        int code = bindings.padCode(pad, b);
-        if (code == Bindings.NONE) {
+        String main = inputName(bindings.padInput(pad, b));
+        PadInput alt = bindings.padAlt(pad, b);
+        return alt.isNone() ? main : main + ", " + inputName(alt);
+    }
+
+    private String inputName(PadInput in) {
+        if (in.isNone()) {
             return "-";
         }
         for (PadButton d : BUTTONS) {
-            if (pad.defaultCode(d) == code) {
+            if (in.equals(pad.defaultInput(d))) {
                 return d.name();
             }
+            if (in.equals(pad.defaultAlt(d))) {
+                return "STICK " + d.name();
+            }
         }
-        return "BUTTON " + code;
+        return in.label();
     }
 }
