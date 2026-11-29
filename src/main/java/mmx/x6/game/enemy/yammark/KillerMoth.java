@@ -107,15 +107,14 @@ public final class KillerMoth extends Enemy {
             case SWOOP -> {
                 float tx = w.player.x;
                 float ty = w.player.y - 48;
+                double a = Math.atan2(ty - y, tx - x);
+                x += (float) (Math.cos(a) * 2.5);
+                y += (float) (Math.sin(a) * 1.25);
                 if (Math.abs(tx - x) < 3 && Math.abs(ty - y) < 3) {
                     x = tx;
                     y = ty;
                     startCircle();
-                    break;
                 }
-                double a = Math.atan2(ty - y, tx - x);
-                x += (float) (Math.cos(a) * 2.5);
-                y += (float) (Math.sin(a) * 1.25);
             }
             case CIRCLE -> {
                 angle += turn;
