@@ -13,6 +13,9 @@ public enum PadButton {
     TRIANGLE(Buttons.WEAPON, "TRIANGLE (WEAPON)", Keys.I),
     L1(Buttons.WEAPON_PREV, "L1 (PREV WEAPON)", Keys.Q),
     R1(Buttons.WEAPON_NEXT, "R1 (NEXT WEAPON)", Keys.O),
+    L2(Buttons.L2, "L2", Keys.E),
+    R2(Buttons.GIGA, "R2 (GIGA ATTACK)", Keys.P),
+    SELECT(Buttons.SELECT, "SELECT", Keys.SHIFT_RIGHT),
     START(Buttons.START, "START", Keys.ENTER);
 
     public final int bit;

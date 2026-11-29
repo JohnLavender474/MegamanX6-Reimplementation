@@ -61,6 +61,9 @@ public final class GdxPads implements Supplier<Pad> {
                 case TRIANGLE -> m.buttonY;
                 case L1 -> m.buttonL1;
                 case R1 -> m.buttonR1;
+                case L2 -> m.buttonL2;
+                case R2 -> m.buttonR2;
+                case SELECT -> m.buttonBack;
                 case START -> m.buttonStart;
             };
             return code == ControllerMapping.UNDEFINED ? Bindings.NONE : code;

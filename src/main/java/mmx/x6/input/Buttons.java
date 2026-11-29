@@ -8,11 +8,14 @@ public final class Buttons {
     public static final int DOWN = 0x8;
     public static final int WEAPON = 0x10;
     public static final int BUSTER = 0x20;
+    public static final int GIGA = 0x40;
     public static final int JUMP = 0x80;
     public static final int DASH = 0x100;
     public static final int WEAPON_NEXT = 0x200;
     public static final int WEAPON_PREV = 0x400;
     public static final int START = 0x800;
+    public static final int L2 = 0x1000;
+    public static final int SELECT = 0x2000;
 
     private int held;
     private int before;

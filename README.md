@@ -119,6 +119,9 @@ OPTION screen of the main menu.
 | L       | Circle     | dash                                                 |
 | I       | Triangle   | Z-Saber                                              |
 | Q / O   | L1 / R1    | change weapon (no effect yet)                        |
+| P       | R2         | Giga attack (no effect yet)                          |
+| E       | L2         | no use yet                                           |
+| R-Shift | Select     | no use yet                                           |
 | Enter   | Start      | Start                                                |
 | R       |            | restart the stage                                    |
 | F1      |            | show collision and hit boxes                         |
@@ -139,7 +142,7 @@ For developers, these Java properties change how the game starts
 | `-Dmmx.checkpoint=N`                | start at checkpoint N (intro 0–2, Yammark 0–3, Wolfang 0–5, Heatnix 0–7, Scaravich 0–2, Turtloid 0–5, Sheldon 0–3); an N out of range is ignored          |
 | `-Dmmx.startX=X -Dmmx.startY=Y`     | start standing at a point, with wide camera limits                                                                                                        |
 | `-Dmmx.debug=true`                  | start with the F1 view on                                                                                                                                 |
-| `-Dmmx.hold=BITS`                   | hold buttons by their X6 bits (1 right, 2 left, 4 up, 8 down, 16 sabre, 32 buster, 128 jump, 256 dash, 512 next weapon, 1024 previous weapon, 2048 Start) |
+| `-Dmmx.hold=BITS`                   | hold buttons by their X6 bits (1 right, 2 left, 4 up, 8 down, 16 sabre, 32 buster, 128 jump, 256 dash, 512 next weapon, 1024 previous weapon, 2048 Start; 64 Giga attack, 4096 L2 and 8192 Select have no effect) |
 | `-Dmmx.jumpEvery=N`                 | with `mmx.hold`: pulse jump and the held non-direction buttons every N updates                                                                            |
 | `-Dmmx.shot=FILE -Dmmx.shotAfter=N` | save a PNG after N updates and quit (a list such as `300,600` saves one PNG each); keyboard and controller are off, and a red border marks the window     |
 

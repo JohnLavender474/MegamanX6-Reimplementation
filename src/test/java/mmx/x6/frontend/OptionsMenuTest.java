@@ -79,6 +79,9 @@ class OptionsMenuTest {
         assertEquals("RESET TO DEFAULTS", rows.get(1));
         assertEquals("CROSS (JUMP): K", rows.get(2 + PadButton.CROSS.ordinal()));
         assertEquals("START: Enter", rows.get(2 + PadButton.START.ordinal()));
+        assertEquals("L2: E", rows.get(2 + PadButton.L2.ordinal()));
+        assertEquals("R2 (GIGA ATTACK): P", rows.get(2 + PadButton.R2.ordinal()));
+        assertEquals("SELECT: R-Shift", rows.get(2 + PadButton.SELECT.ordinal()));
         press(Buttons.START);
         assertEquals(OptionsMenu.Page.OPTIONS, menu.page());
         assertEquals(2, menu.row(), "BACK returns to the row that opened the page");
@@ -136,17 +139,32 @@ class OptionsMenuTest {
         press(Buttons.START);
         assertEquals(OptionsMenu.Page.CONTROLLER, menu.page());
         assertEquals("CROSS (JUMP): CROSS", menu.rows().get(2 + PadButton.CROSS.ordinal()));
+        assertEquals("R2 (GIGA ATTACK): R2", menu.rows().get(2 + PadButton.R2.ordinal()));
+        assertEquals("SELECT: SELECT", menu.rows().get(2 + PadButton.SELECT.ordinal()));
         down(2 + PadButton.CROSS.ordinal());
         press(Buttons.START);
         menu.update(0, raw(Keys.L, Bindings.NONE));
         assertEquals(PadButton.CROSS, menu.waiting(), "a key does not bind on the controller page");
-        menu.update(0, raw(Bindings.NONE, 12));
+        menu.update(0, raw(Bindings.NONE, 15));
         assertNull(menu.waiting());
-        assertEquals(12, bindings.padCode(pad, PadButton.CROSS));
-        assertEquals("CROSS (JUMP): BUTTON 12", menu.rows().get(2 + PadButton.CROSS.ordinal()));
+        assertEquals(15, bindings.padCode(pad, PadButton.CROSS));
+        assertEquals("CROSS (JUMP): BUTTON 15", menu.rows().get(2 + PadButton.CROSS.ordinal()));
         menu.update(0, raw(Bindings.NONE, Bindings.NONE));
         bindings.bindPad(pad, PadButton.CROSS, PadButton.SQUARE.ordinal());
         assertEquals("CROSS (JUMP): SQUARE", menu.rows().get(2 + PadButton.CROSS.ordinal()));
+    }
+
+    @Test
+    void theNewButtonRowsRebind() {
+        down(2);
+        press(Buttons.START);
+        down(2 + PadButton.R2.ordinal());
+        press(Buttons.START);
+        assertEquals(PadButton.R2, menu.waiting());
+        idle(1);
+        menu.update(0, raw(Keys.SPACE, Bindings.NONE));
+        assertEquals(Keys.SPACE, bindings.key(PadButton.R2));
+        assertEquals(Buttons.GIGA, bindings.keyHeld(k -> k == Keys.SPACE));
     }
 
     @Test

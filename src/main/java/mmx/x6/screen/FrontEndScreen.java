@@ -235,7 +235,7 @@ public final class FrontEndScreen extends ScreenAdapter {
         } else {
             boolean big = o.page() == OptionsMenu.Page.OPTIONS;
             font.getData().setScale(big ? 3 : 2);
-            float step = big ? 70 : 40;
+            float step = big ? 70 : 32;
             float top = big ? H - 220 : H - 130;
             List<String> rows = o.rows();
             for (int i = 0; i < rows.size(); i++) {
