@@ -245,4 +245,35 @@ class KillerMothTest {
         }
         assertTrue(swoopAt > 0 && swoopAt <= 12, "swoop at " + swoopAt);
     }
+
+    @Test
+    void facesLeftWhenThePlayerHasTheSameX() {
+        Sim s = flat(HOME_X, 0);
+        KillerMoth m = moth(s, 0, HOME_X, HOME_Y);
+        for (int i = 0; i < 5; i++) {
+            s.step(0);
+            assertEquals(m.x, s.world.player.x, 0, "x at update " + i);
+            assertFalse(m.faceRight, "facing at update " + i);
+        }
+    }
+
+    @Test
+    void swoopSnapsInTheUpdateThatItArrives() {
+        Sim s = flat(140, 0);
+        KillerMoth m = moth(s, 0, HOME_X, HOME_Y);
+        boolean circled = false;
+        for (int i = 0; i < 400 && !circled; i++) {
+            s.step(0);
+            if (m.step() == KillerMoth.Step.SWOOP) {
+                float tx = s.world.player.x;
+                float ty = s.world.player.y - 48;
+                assertTrue(Math.abs(tx - m.x) >= 3 || Math.abs(ty - m.y) >= 3,
+                        "in SWOOP within 3 px of the target at update " + i + ": " + m.x + "," + m.y);
+            }
+            circled = m.step() == KillerMoth.Step.CIRCLE;
+        }
+        assertTrue(circled);
+        assertEquals(s.world.player.x, m.x, 0);
+        assertEquals(s.world.player.y - 48, m.y, 0);
+    }
 }
