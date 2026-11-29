@@ -8,6 +8,9 @@ import java.util.function.Supplier;
 
 public final class GdxPads implements Supplier<Pad> {
 
+    static final int AXIS_TRIGGER_LEFT = 4;
+    static final int AXIS_TRIGGER_RIGHT = 5;
+
     private GdxPad last;
 
     @Override
@@ -48,7 +51,17 @@ public final class GdxPads implements Supplier<Pad> {
         }
 
         @Override
-        public int defaultCode(PadButton b) {
+        public float axis(int index) {
+            return controller.getAxis(index);
+        }
+
+        @Override
+        public int axisCount() {
+            return controller.getAxisCount();
+        }
+
+        @Override
+        public PadInput defaultInput(PadButton b) {
             ControllerMapping m = controller.getMapping();
             int code = switch (b) {
                 case UP -> m.buttonDpadUp;
@@ -66,7 +79,34 @@ public final class GdxPads implements Supplier<Pad> {
                 case SELECT -> m.buttonBack;
                 case START -> m.buttonStart;
             };
-            return code == ControllerMapping.UNDEFINED ? Bindings.NONE : code;
+            if (code != ControllerMapping.UNDEFINED) {
+                return PadInput.button(code);
+            }
+            if (b == PadButton.L2 || b == PadButton.R2) {
+                // TODO: the triggers are taken as axes 4 and 5 (the SDL order of the desktop backend) when the mapping has no L2 or R2 button (docs/gaps.md, "Controls")
+                int axis = b == PadButton.L2 ? AXIS_TRIGGER_LEFT : AXIS_TRIGGER_RIGHT;
+                return axis < axisCount() ? PadInput.axis(axis, 1) : PadInput.NONE;
+            }
+            return PadInput.NONE;
+        }
+
+        @Override
+        public PadInput defaultAlt(PadButton b) {
+            ControllerMapping m = controller.getMapping();
+            return switch (b) {
+                case UP -> stick(m.axisLeftY, -1);
+                case DOWN -> stick(m.axisLeftY, 1);
+                case LEFT -> stick(m.axisLeftX, -1);
+                case RIGHT -> stick(m.axisLeftX, 1);
+                default -> PadInput.NONE;
+            };
+        }
+
+        private PadInput stick(int axis, int sign) {
+            if (axis == ControllerMapping.UNDEFINED || axis >= axisCount()) {
+                return PadInput.NONE;
+            }
+            return PadInput.axis(axis, sign);
         }
     }
 }

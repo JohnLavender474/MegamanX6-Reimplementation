@@ -81,14 +81,79 @@ class BindingsTest {
     void padRebindSwapsAndIsKeptByName() {
         Bindings b = new Bindings();
         FakePad pad = new FakePad("pad");
-        b.bindPad(pad, PadButton.CROSS, PadButton.SQUARE.ordinal());
-        assertEquals(PadButton.SQUARE.ordinal(), b.padCode(pad, PadButton.CROSS));
-        assertEquals(PadButton.CROSS.ordinal(), b.padCode(pad, PadButton.SQUARE));
+        b.bindPad(pad, PadButton.CROSS, PadInput.button(PadButton.SQUARE.ordinal()));
+        assertEquals(PadInput.button(PadButton.SQUARE.ordinal()), b.padInput(pad, PadButton.CROSS));
+        assertEquals(PadInput.button(PadButton.CROSS.ordinal()), b.padInput(pad, PadButton.SQUARE));
         FakePad again = new FakePad("pad");
-        assertEquals(PadButton.SQUARE.ordinal(), b.padCode(again, PadButton.CROSS));
+        assertEquals(PadInput.button(PadButton.SQUARE.ordinal()), b.padInput(again, PadButton.CROSS));
         FakePad other = new FakePad("other");
-        assertEquals(PadButton.CROSS.ordinal(), b.padCode(other, PadButton.CROSS));
+        assertEquals(PadInput.button(PadButton.CROSS.ordinal()), b.padInput(other, PadButton.CROSS));
         b.resetPad(pad);
-        assertEquals(PadButton.CROSS.ordinal(), b.padCode(pad, PadButton.CROSS));
+        assertEquals(PadInput.button(PadButton.CROSS.ordinal()), b.padInput(pad, PadButton.CROSS));
+    }
+
+    @Test
+    void anAxisDirectionIsHeldPastTheDeadZone() {
+        Bindings b = new Bindings();
+        FakePad pad = new FakePad("pad");
+        b.bindPad(pad, PadButton.CROSS, PadInput.axis(2, 1));
+        pad.axes[2] = Bindings.DEAD_ZONE;
+        assertEquals(0, b.padHeld(pad), "the dead zone itself is not held");
+        pad.axes[2] = 0.9f;
+        assertEquals(Buttons.JUMP, b.padHeld(pad));
+        pad.axes[2] = -0.9f;
+        assertEquals(0, b.padHeld(pad), "the other direction is not held");
+    }
+
+    @Test
+    void theLeftStickAndTheDpadBothMove() {
+        Bindings b = new Bindings();
+        FakePad pad = new FakePad("pad").withLeftStick();
+        assertEquals(PadInput.axis(1, -1), b.padAlt(pad, PadButton.UP));
+        pad.axes[0] = -1f;
+        pad.axes[1] = 0.8f;
+        assertEquals(Buttons.LEFT | Buttons.DOWN, b.padHeld(pad));
+        pad.axes[0] = 0f;
+        pad.axes[1] = 0f;
+        pad.down.add(PadButton.RIGHT.ordinal());
+        assertEquals(Buttons.RIGHT, b.padHeld(pad));
+    }
+
+    @Test
+    void mixedButtonAndAxisBindingsSwap() {
+        Bindings b = new Bindings();
+        FakePad pad = new FakePad("pad").withLeftStick();
+        PadInput trigger = PadInput.axis(5, 1);
+        b.bindPad(pad, PadButton.R2, trigger);
+        b.bindPad(pad, PadButton.CROSS, trigger);
+        assertEquals(trigger, b.padInput(pad, PadButton.CROSS));
+        assertEquals(PadInput.button(PadButton.CROSS.ordinal()), b.padInput(pad, PadButton.R2),
+                "the button of the other row moves to R2");
+        b.bindPad(pad, PadButton.CROSS, PadInput.button(PadButton.CROSS.ordinal()));
+        assertEquals(PadInput.button(PadButton.CROSS.ordinal()), b.padInput(pad, PadButton.CROSS));
+        assertEquals(trigger, b.padInput(pad, PadButton.R2), "the axis goes back to R2");
+    }
+
+    @Test
+    void aStickDirectionTakenFromAnAltSlotLeavesTheOtherRowItsMain() {
+        Bindings b = new Bindings();
+        FakePad pad = new FakePad("pad").withLeftStick();
+        b.bindPad(pad, PadButton.CROSS, PadInput.axis(1, -1));
+        assertEquals(PadInput.axis(1, -1), b.padInput(pad, PadButton.CROSS));
+        assertEquals(PadInput.NONE, b.padAlt(pad, PadButton.UP));
+        assertEquals(PadInput.button(PadButton.UP.ordinal()), b.padInput(pad, PadButton.UP));
+        pad.axes[1] = -1f;
+        assertEquals(Buttons.JUMP, b.padHeld(pad));
+        b.resetPad(pad);
+        assertEquals(PadInput.axis(1, -1), b.padAlt(pad, PadButton.UP));
+        assertEquals(Buttons.UP, b.padHeld(pad));
+    }
+
+    @Test
+    void noneIsNotBound() {
+        Bindings b = new Bindings();
+        FakePad pad = new FakePad("pad");
+        b.bindPad(pad, PadButton.CROSS, PadInput.NONE);
+        assertEquals(PadInput.button(PadButton.CROSS.ordinal()), b.padInput(pad, PadButton.CROSS));
     }
 }

@@ -366,6 +366,28 @@ load, opening, title, menu), the fades (32 updates: `FadeTask` moves a level of 
 - Display: the 512 × 240 title and menu are stretched to the 4:3 window (x × 1.875, y × 3), as a
   PS1 shows display mode 1.
 
+## Controls
+
+X6 reads only the PS1 pad. The controller rules here are not from the game (see
+`docs/custom-changes.md`, "Controllers"). `input/Bindings.java`, `input/Controls.java`,
+`input/GdxPads.java`
+
+- Dead zone: an axis direction is held when the axis value is past 0.5 (`Bindings.DEAD_ZONE`).
+- Re-centre: on the settings page, an axis move binds once. The axis must come back under 0.25
+  (`Bindings.RECENTRE`) before the same direction is a new press; a move to the other side past the
+  dead zone is a new press at once.
+- Triggers: the libGDX desktop mapping gives no L2 or R2 button. When the mapping has none, L2 and R2
+  are axes 4 and 5, positive (the SDL game controller order that the desktop backend uses: left
+  stick x and y, right stick x and y, left trigger, right trigger). A pad with fewer than 6 axes has
+  no L2 or R2 default.
+- Hats: gdx-controllers 2.2.3 has no POV or hat call (`Controller` has only buttons and axes). The
+  desktop backend gives the D-pad as four buttons. A pad that gives its D-pad as axes can be bound
+  with those axes.
+- Left stick: the directions have a second, fixed slot with the left stick (`axisLeftX`,
+  `axisLeftY`; negative y is up, as in SDL). The settings page binds only the first slot. A bind of a
+  stick direction to a row clears that direction from the second slot of its row; only RESET TO
+  DEFAULTS puts it back.
+
 ## Skipped on purpose
 
 - Item drops (health, weapon energy, extra lives): the drop weights exist, the drops are out of

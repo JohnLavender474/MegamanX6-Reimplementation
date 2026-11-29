@@ -14,6 +14,7 @@ import mmx.x6.input.Bindings;
 import mmx.x6.input.Buttons;
 import mmx.x6.input.FakePad;
 import mmx.x6.input.PadButton;
+import mmx.x6.input.PadInput;
 import mmx.x6.input.RawInput;
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +36,11 @@ class OptionsMenuTest {
     private FakePad pad;
 
     private RawInput raw(int key, int padButton) {
-        return new RawInput(key, padButton, pad);
+        return new RawInput(key, PadInput.button(padButton), pad);
+    }
+
+    private RawInput axis(int index, int sign) {
+        return new RawInput(Bindings.NONE, PadInput.axis(index, sign), pad);
     }
 
     private boolean press(int buttons) {
@@ -45,6 +50,12 @@ class OptionsMenuTest {
     private void idle(int n) {
         for (int i = 0; i < n; i++) {
             press(0);
+        }
+    }
+
+    private void up(int rows) {
+        for (int i = 0; i < rows; i++) {
+            press(Buttons.UP);
         }
     }
 
@@ -147,10 +158,10 @@ class OptionsMenuTest {
         assertEquals(PadButton.CROSS, menu.waiting(), "a key does not bind on the controller page");
         menu.update(0, raw(Bindings.NONE, 15));
         assertNull(menu.waiting());
-        assertEquals(15, bindings.padCode(pad, PadButton.CROSS));
+        assertEquals(PadInput.button(15), bindings.padInput(pad, PadButton.CROSS));
         assertEquals("CROSS (JUMP): BUTTON 15", menu.rows().get(2 + PadButton.CROSS.ordinal()));
         menu.update(0, raw(Bindings.NONE, Bindings.NONE));
-        bindings.bindPad(pad, PadButton.CROSS, PadButton.SQUARE.ordinal());
+        bindings.bindPad(pad, PadButton.CROSS, PadInput.button(PadButton.SQUARE.ordinal()));
         assertEquals("CROSS (JUMP): SQUARE", menu.rows().get(2 + PadButton.CROSS.ordinal()));
     }
 
@@ -165,6 +176,42 @@ class OptionsMenuTest {
         menu.update(0, raw(Keys.SPACE, Bindings.NONE));
         assertEquals(Keys.SPACE, bindings.key(PadButton.R2));
         assertEquals(Buttons.GIGA, bindings.keyHeld(k -> k == Keys.SPACE));
+    }
+
+    @Test
+    void rebindAControllerRowToAnAxis() {
+        pad = new FakePad("pad").withLeftStick();
+        pad.defaults.put(PadButton.R2, PadInput.axis(5, 1));
+        down(1);
+        press(Buttons.START);
+        assertEquals("UP: UP, STICK UP", menu.rows().get(2 + PadButton.UP.ordinal()));
+        assertEquals("R2 (GIGA ATTACK): R2", menu.rows().get(2 + PadButton.R2.ordinal()));
+        down(2 + PadButton.CROSS.ordinal());
+        press(Buttons.START);
+        idle(1);
+        menu.update(0, axis(3, -1));
+        assertNull(menu.waiting());
+        assertEquals(PadInput.axis(3, -1), bindings.padInput(pad, PadButton.CROSS));
+        assertEquals("CROSS (JUMP): AXIS 3-", menu.rows().get(2 + PadButton.CROSS.ordinal()));
+        idle(OptionsMenu.REBIND_DELAY);
+        press(Buttons.START);
+        idle(1);
+        menu.update(0, axis(5, 1));
+        assertEquals("CROSS (JUMP): R2", menu.rows().get(2 + PadButton.CROSS.ordinal()));
+        assertEquals("R2 (GIGA ATTACK): AXIS 3-", menu.rows().get(2 + PadButton.R2.ordinal()), "the rows swap");
+        idle(OptionsMenu.REBIND_DELAY);
+        down(PadButton.UP.ordinal() - PadButton.CROSS.ordinal() + menu.rows().size());
+        assertEquals(2 + PadButton.UP.ordinal(), menu.row());
+        press(Buttons.START);
+        idle(1);
+        menu.update(0, axis(1, -1));
+        assertEquals("UP: STICK UP", menu.rows().get(2 + PadButton.UP.ordinal()),
+                "the stick moves from the alt slot to the main slot");
+        idle(OptionsMenu.REBIND_DELAY);
+        up(menu.row() - 1);
+        press(Buttons.START);
+        assertEquals("UP: UP, STICK UP", menu.rows().get(2 + PadButton.UP.ordinal()), "reset");
+        assertEquals("R2 (GIGA ATTACK): R2", menu.rows().get(2 + PadButton.R2.ordinal()));
     }
 
     @Test

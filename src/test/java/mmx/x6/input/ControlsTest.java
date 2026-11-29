@@ -26,7 +26,7 @@ class ControlsTest {
         FakePad pad = new FakePad("pad");
         plugged = pad;
         controls.poll();
-        controls.bindings().bindPad(pad, PadButton.CROSS, 9);
+        controls.bindings().bindPad(pad, PadButton.CROSS, PadInput.button(9));
         pad.down.add(9);
         assertEquals(Buttons.JUMP, controls.held(k -> false));
         plugged = null;
@@ -46,15 +46,15 @@ class ControlsTest {
         FakePad pad = new FakePad("pad");
         plugged = pad;
         controls.poll();
-        assertEquals(Bindings.NONE, controls.padPressed());
+        assertEquals(PadInput.NONE, controls.padPressed());
         pad.down.add(7);
         controls.poll();
-        assertEquals(7, controls.padPressed());
+        assertEquals(PadInput.button(7), controls.padPressed());
         controls.poll();
-        assertEquals(Bindings.NONE, controls.padPressed(), "a held button is not a new press");
+        assertEquals(PadInput.NONE, controls.padPressed(), "a held button is not a new press");
         pad.down.add(3);
         controls.poll();
-        assertEquals(3, controls.padPressed());
+        assertEquals(PadInput.button(3), controls.padPressed());
     }
 
     @Test
@@ -63,6 +63,67 @@ class ControlsTest {
         pad.down.add(5);
         plugged = pad;
         controls.poll();
-        assertEquals(Bindings.NONE, controls.padPressed());
+        assertEquals(PadInput.NONE, controls.padPressed());
+    }
+
+    @Test
+    void anAxisPastTheDeadZoneIsAPressOnceUntilItRecentres() {
+        FakePad pad = new FakePad("pad");
+        plugged = pad;
+        controls.poll();
+        pad.axes[3] = 0.4f;
+        controls.poll();
+        assertEquals(PadInput.NONE, controls.padPressed(), "inside the dead zone");
+        pad.axes[3] = 0.8f;
+        controls.poll();
+        assertEquals(PadInput.axis(3, 1), controls.padPressed());
+        controls.poll();
+        assertEquals(PadInput.NONE, controls.padPressed(), "a held axis is not a new press");
+        pad.axes[3] = 0.4f;
+        controls.poll();
+        pad.axes[3] = 0.8f;
+        controls.poll();
+        assertEquals(PadInput.NONE, controls.padPressed(), "the axis did not come back under the re-centre limit");
+        pad.axes[3] = 0.1f;
+        controls.poll();
+        assertEquals(PadInput.NONE, controls.padPressed());
+        pad.axes[3] = 0.8f;
+        controls.poll();
+        assertEquals(PadInput.axis(3, 1), controls.padPressed());
+        pad.axes[3] = -0.8f;
+        controls.poll();
+        assertEquals(PadInput.axis(3, -1), controls.padPressed(), "a flip to the other side is a press");
+    }
+
+    @Test
+    void aButtonPressComesBeforeAnAxisPress() {
+        FakePad pad = new FakePad("pad");
+        plugged = pad;
+        controls.poll();
+        pad.axes[0] = 1f;
+        pad.down.add(4);
+        controls.poll();
+        assertEquals(PadInput.button(4), controls.padPressed());
+    }
+
+    @Test
+    void anAxisHeldWhenThePadIsPluggedInIsNotAPress() {
+        FakePad pad = new FakePad("pad");
+        pad.axes[4] = 1f;
+        plugged = pad;
+        controls.poll();
+        controls.poll();
+        assertEquals(PadInput.NONE, controls.padPressed());
+    }
+
+    @Test
+    void theStickMovesLikeTheDpad() {
+        FakePad pad = new FakePad("pad").withLeftStick();
+        plugged = pad;
+        pad.axes[0] = 0.9f;
+        controls.poll();
+        assertEquals(Buttons.RIGHT, controls.held(k -> false));
+        pad.down.add(PadButton.UP.ordinal());
+        assertEquals(Buttons.RIGHT | Buttons.UP, controls.held(k -> false));
     }
 }
